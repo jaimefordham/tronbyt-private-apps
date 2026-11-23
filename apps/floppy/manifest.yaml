@@ -1,0 +1,12 @@
+---
+id: floppy
+name: Floppy
+summary: Floppy the plush bunny walks by
+desc: A pixel art animation of Floppy, a plush bunny, walking across the display in about five seconds.
+author: Jaime Fordham (github.com/jaimefordham)
+fileName: floppy.star
+packageName: floppy
+category: art
+tags:
+  - animation
+  - pixel-art
