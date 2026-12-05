@@ -1,40 +1,70 @@
-# Floppy for Tronbyt
+# Tronbyt private apps
 
-A pixel art animation of Floppy, a plush bunny, hopping across the display in
-about five seconds.
+A private collection of custom [Tronbyt](https://tronbyt.com/) apps, installed
+through the server's Custom Apps Repository setting.
 
-![Floppy hopping across the display](images/floppy.gif)
+## Apps
 
-## Details
+| App | Description | Sizes | Preview |
+| --- | --- | --- | --- |
+| [Floppy](apps/floppy) | Floppy the plush bunny hops across the display in about five seconds. | 64x32 | ![Floppy](images/floppy.gif) |
 
-- Supported size: 64x32 (the standard Tronbyt/Tidbyt display).
-- Animation: 40 frames at 125 ms, about 5 seconds per loop.
-- Settings: none.
-- Data: none. The app makes no network requests.
+## Repository layout
 
-## Install
-
-1. Push this repository to GitHub.
-2. In your Tronbyt server, go to **Settings -> Content and Firmware -> Custom Apps Repository**.
-3. Enter this repository's clone URL and save/refresh.
-4. Find **Floppy** in Add App and install it.
-
-Names and locations can vary by server version.
-
-## Develop
-
-```sh
-pixlet serve apps/floppy/floppy.star --no-browser
-pixlet lint apps/floppy/floppy.star
-pixlet check apps/floppy/floppy.star
+```text
+tronbyt-private-apps/
+├── README.md
+├── apps/
+│   └── <slug>/
+│       ├── <slug>.star
+│       ├── manifest.yaml
+│       ├── <slug>.webp
+│       └── <slug>@2x.webp
+└── images/
+    └── <slug>.gif
 ```
 
-Floppy is drawn from ellipses in `apps/floppy/floppy.star`, so the sprite
-can be tweaked there (for example `EAR_TILT_DEGREES`).
+Each app lives in its own `apps/<slug>/` directory. Keep the directory name,
+`packageName`, `.star` filename stem and preview filenames identical, or the
+catalog card may show black. Each app needs a unique `id` in its manifest.
 
-Regenerate the catalog previews with:
+## Installing
+
+1. In your Tronbyt server, go to **Settings -> Content and Firmware -> Custom Apps Repository**.
+2. Enter this repository's clone URL and save/refresh.
+3. For a private repository, set `GITHUB_TOKEN` on the server so it can read it.
+4. Find the app in Add App and install it.
+
+Names and locations can vary by server version. Leave the System Apps
+Repository unchanged.
+
+## Developing
+
+Run from the repository root, replacing `<slug>` with the app's directory name:
 
 ```sh
-pixlet render apps/floppy/floppy.star -o apps/floppy/floppy.webp
-pixlet render apps/floppy/floppy.star --2x -o apps/floppy/floppy@2x.webp
+pixlet serve apps/<slug>/<slug>.star --no-browser
+pixlet lint apps/<slug>/<slug>.star
+pixlet check apps/<slug>/<slug>.star
 ```
+
+Regenerate the catalog previews and README image:
+
+```sh
+pixlet render apps/<slug>/<slug>.star -o apps/<slug>/<slug>.webp
+pixlet render apps/<slug>/<slug>.star --2x -o apps/<slug>/<slug>@2x.webp
+pixlet render apps/<slug>/<slug>.star --format gif --magnify 8 -o images/<slug>.gif
+```
+
+## Adding an app
+
+1. Create `apps/<slug>/` with the `.star` file, `manifest.yaml` and previews.
+2. Run `pixlet lint` and `pixlet check` on it.
+3. Add a row to the Apps table above.
+
+## Floppy
+
+Pixel art Floppy hops four times across the display. The animation is 40
+frames at 125 ms (about 5 seconds), with no settings and no network requests.
+The sprite is drawn from ellipses in `apps/floppy/floppy.star`; for example,
+`EAR_TILT_DEGREES` controls how far the ears splay.
