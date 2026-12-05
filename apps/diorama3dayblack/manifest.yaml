@@ -1,0 +1,14 @@
+---
+id: diorama-3-day-black
+name: Diorama 3 Day Black
+summary: Three day weather scene on black
+desc: A black-background copy of Diorama 3 Day. Keeps the animated three-day weather scene and high/low temperature transitions, without colored sky or ground backgrounds. Based on https://github.com/tronbyt/apps/tree/main/apps/weatherdiorama3day.
+author: vhw46wpn4t-boop
+fileName: diorama3dayblack.star
+packageName: diorama3dayblack
+recommendedInterval: 30
+category: weather
+tags:
+  - weather
+  - forecast
+  - animated

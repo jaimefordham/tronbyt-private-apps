@@ -1,0 +1,14 @@
+---
+id: diorama-hourly-black
+name: Diorama Hourly Black
+summary: Hourly weather on black
+desc: A black-background copy of Diorama Hourly. Keeps the animated now, three-hours-ahead and six-hours-ahead weather scenes, without colored sky or ground backgrounds. Based on https://github.com/tronbyt/apps/tree/main/apps/weatherdioramahourly.
+author: vhw46wpn4t-boop
+fileName: dioramahourlyblack.star
+packageName: dioramahourlyblack
+recommendedInterval: 15
+category: weather
+tags:
+  - weather
+  - forecast
+  - animated

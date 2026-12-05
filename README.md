@@ -8,6 +8,8 @@ through the server's Custom Apps Repository setting.
 | App | Description | Sizes | Preview |
 | --- | --- | --- | --- |
 | [Floppy](apps/floppy) | Floppy the plush bunny hops across the display in about five seconds. | 64x32 | ![Floppy](images/floppy.gif) |
+| [Diorama 3 Day Black](apps/diorama3dayblack) | Three-day animated weather forecast on a black background. | 64x32 | ![Diorama 3 Day Black](images/diorama3dayblack.gif) |
+| [Diorama Hourly Black](apps/dioramahourlyblack) | Now, +3h and +6h animated weather on a black background. | 64x32 | ![Diorama Hourly Black](images/dioramahourlyblack.gif) |
 
 ## Repository layout
 
