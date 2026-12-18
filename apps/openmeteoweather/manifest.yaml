@@ -1,0 +1,14 @@
+---
+id: open-meteo-weather
+name: Open-Meteo Weather
+summary: Hourly or three-day weather
+desc: Animated Open-Meteo weather scenes with a choice of hourly or three-day forecasts and fixed daily highs and lows.
+author: vhw46wpn4t-boop
+fileName: openmeteoweather.star
+packageName: openmeteoweather
+recommendedInterval: 15
+category: weather
+tags:
+  - weather
+  - forecast
+  - animated

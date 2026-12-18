@@ -8,10 +8,15 @@ through the server's Custom Apps Repository setting.
 | App | Description | Sizes | Preview |
 | --- | --- | --- | --- |
 | [Floppy](apps/floppy) | Floppy the plush bunny hops across the display in about five seconds. | 64x32 | ![Floppy](images/floppy.gif) |
+| [Open-Meteo Weather](apps/openmeteoweather) | Choose an hourly or three-day animated weather forecast. | 64x32 | Hourly: ![Hourly](images/openmeteoweather.gif) 3-day: ![3-day](images/openmeteoweather-3day.gif) |
 | [Open-Meteo Diorama 3 Day](apps/diorama3dayblack) | Three-day animated weather with fixed daily highs and lows. | 64x32 | ![Open-Meteo Diorama 3 Day](images/diorama3dayblack.gif) |
 | [Open-Meteo Diorama Hourly](apps/dioramahourlyblack) | Animated weather for now, +3h and +6h, with daily highs and lows. | 64x32 | ![Open-Meteo Diorama Hourly](images/dioramahourlyblack.gif) |
 
-Both dioramas use [Open-Meteo](https://open-meteo.com/) forecasts and
+Open-Meteo Weather defaults to hourly forecasts; choose **3 day** in its
+Forecast setting for the three-day view. The original dioramas remain available
+as separate apps.
+
+All three weather apps use [Open-Meteo](https://open-meteo.com/) forecasts and
 air-quality data. Temperatures use the configured units: warm white denotes
 the daily high and blue the daily low.
 The hourly app also shows each hour's temperature in white; its high and low
