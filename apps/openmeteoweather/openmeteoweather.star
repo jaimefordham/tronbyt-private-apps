@@ -442,6 +442,11 @@ def get_schema():
 
 def draw(slots, mode):
     bg = sky()
+    stacked = []
+    if mode == "hourly":
+        for i, s in enumerate(slots):
+            width = txt(s["hi"], WARM).size()[0] + txt("/", LABEL).size()[0] + txt(s["lo"], PALE_LOW).size()[0]
+            stacked.append(width > COLS[i][1])
     frames = []
     for f in range(FRAMES):
         layers = [bg]
@@ -453,6 +458,10 @@ def draw(slots, mode):
 
         # Keep the weather artwork within the six-pixel strip above the temperatures.
         layers.append(at(0, 12, render.Box(width = 64, height = 20, color = "#000000")))
+        if mode == "hourly":
+            for i, (x0, w) in enumerate(COLS):
+                top = 10 if stacked[i] else 11
+                layers.append(at(x0, top, render.Box(width = w, height = 12 - top, color = "#000000")))
         banner = render.Row(children = [
             pixart([".YY..", "YYYY.", ".YYWW", "..WWW", "..WWW"], {"Y": "#FFC830", "W": "#A8D8F8"}),
             render.Box(width = 3, height = 5),
@@ -468,7 +477,7 @@ def draw(slots, mode):
                 high = txt(s["hi"], WARM)
                 low = txt(s["lo"], PALE_LOW)
                 slash = txt("/", LABEL)
-                if high.size()[0] + slash.size()[0] + low.size()[0] <= w:
+                if not stacked[i]:
                     layers.append(at(x0, 12, render.Box(width = w, height = 6, child = txt(s["t"], "#FFFFFF"))))
                     layers.append(at(x0, 20, render.Box(width = w, height = 6, child = render.Row(children = [high, slash, low]))))
                 else:
