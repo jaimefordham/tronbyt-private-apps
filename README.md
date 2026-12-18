@@ -8,8 +8,16 @@ through the server's Custom Apps Repository setting.
 | App | Description | Sizes | Preview |
 | --- | --- | --- | --- |
 | [Floppy](apps/floppy) | Floppy the plush bunny hops across the display in about five seconds. | 64x32 | ![Floppy](images/floppy.gif) |
-| [Diorama 3 Day Black](apps/diorama3dayblack) | Three-day animated weather forecast on a black background. | 64x32 | ![Diorama 3 Day Black](images/diorama3dayblack.gif) |
-| [Diorama Hourly Black](apps/dioramahourlyblack) | Now, +3h and +6h animated weather on a black background. | 64x32 | ![Diorama Hourly Black](images/dioramahourlyblack.gif) |
+| [Open-Meteo Diorama 3 Day](apps/diorama3dayblack) | Three-day animated weather with fixed daily highs and lows. | 64x32 | ![Open-Meteo Diorama 3 Day](images/diorama3dayblack.gif) |
+| [Open-Meteo Diorama Hourly](apps/dioramahourlyblack) | Animated weather for now, +3h and +6h, with daily highs and lows. | 64x32 | ![Open-Meteo Diorama Hourly](images/dioramahourlyblack.gif) |
+
+Both dioramas use [Open-Meteo](https://open-meteo.com/) forecasts and
+air-quality data. Temperatures use the configured units: warm white denotes
+the daily high and blue the daily low.
+The hourly app also shows each hour's temperature in white; its high and low
+are for that hour's calendar date; the high and low stack when they do not fit
+side by side. `--` means a daily value is unavailable.
+Weather scenes remain animated, but temperatures do not animate.
 
 ## Repository layout
 

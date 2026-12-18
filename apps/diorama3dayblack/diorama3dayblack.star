@@ -1,9 +1,7 @@
 """
-Weather Diorama — 3 Day
-Today, tomorrow and the next day as one living landscape. The big number holds
-the high, counts down to the low (fading warm white -> pale blue), then counts back up.
-The "High / low" setting switches this to a fade, crossfade, odometer roll,
-left-to-right cascade, or a plain flip.
+Open-Meteo Diorama — 3 Day
+Today, tomorrow and the next day with animated weather and fixed high and low
+temperatures.
 
 Weather: Open-Meteo forecast API (free, no key)
 Smoke: Open-Meteo air-quality API, PM2.5 daytime average (free, no key)
@@ -20,10 +18,6 @@ load("schema.star", "schema")
 load("time.star", "time")
 
 FRAMES = 48  # 120 ms each; every scene loop below has a period that divides 16
-HILO_FRAMES = 64  # 3-day loop (~7.7 s), split in two mirrored halves: high -> low, then low -> high
-HILO_STYLES = ["count", "fade", "crossfade", "roll", "cascade", "flip"]
-HOLD = 18
-COUNT = 14
 COLS = [(0, 22), (22, 22), (44, 20)]
 WARM = "#FFD9B0"  # warm white: softer than pure white on LEDs
 PALE_LOW = "#9FD4FF"
@@ -288,14 +282,6 @@ def scene(s, x0, w, f):
         els += wind_streaks(x0, w, tod, f, smoke)
     return els
 
-def big_temp(t, color):
-    # 6x13 digits occupy rows 2-10 of the line; degree box aligns with digit tops.
-    # Three-character temps (100+, -10) drop the degree mark to fit the slot.
-    digits = txt(t, color, "6x13")
-    if len(str(t)) >= 3:
-        return digits
-    return render.Row(children = [digits, at(1, 2, render.Box(width = 2, height = 2, color = color))])
-
 # ── live data: Open-Meteo forecast + air quality (free, no key) ──────────────
 DEFAULT_LAT = "34.2478"  # Ventura, CA
 DEFAULT_LON = "-119.2620"
@@ -440,103 +426,28 @@ def get_schema():
                     schema.Option(display = "Celsius", value = "C"),
                 ],
             ),
-            schema.Dropdown(
-                id = "hilo",
-                name = "High / low",
-                desc = "How the big number moves between the high and the low",
-                icon = "arrowsUpDown",
-                default = "count",
-                options = [
-                    schema.Option(display = "Count up and down", value = "count"),
-                    schema.Option(display = "Fade", value = "fade"),
-                    schema.Option(display = "Crossfade", value = "crossfade"),
-                    schema.Option(display = "Roll", value = "roll"),
-                    schema.Option(display = "Cascade", value = "cascade"),
-                    schema.Option(display = "Flip", value = "flip"),
-                ],
-            ),
         ],
     )
 
-def low_amount(f, style):
-    # 0 = showing the high, 1 = showing the low. "flip" switches halfway through the
-    # loop; "count" eases between the holds with a cosine curve (slow, fast, slow),
-    # shared by every slot so all three start and land together.
-    if style == "flip":
-        return 0.0 if f < HILO_FRAMES // 2 else 1.0
-    if f < HOLD:
-        return 0.0
-    if f < HOLD + COUNT:
-        p = (f - HOLD + 1) / COUNT
-    elif f < 2 * HOLD + COUNT:
-        return 1.0
-    else:
-        p = 1 - (f - 2 * HOLD - COUNT + 1) / COUNT
-    return 0.5 - 0.5 * math.cos(math.pi * p)
-
-def eased(p):
-    p = min(1.0, max(0.0, p))
-    return 0.5 - 0.5 * math.cos(math.pi * p)
-
-def phase(f, start, length):
-    # 0 -> 1 eased across [start, start + length) in the first half of the loop,
-    # then 1 -> 0 across the same window in the second half
-    half = HILO_FRAMES // 2
-    if f < half:
-        return eased((f - start + 1) / length)
-    return 1.0 - eased((f - half - start + 1) / length)
-
-def alpha(color, a):
-    return color + h2(255 * min(1.0, max(0.0, a)))
-
-def hilo_number(s, w, f, style, i):
-    # the big number for one 3-day slot at frame f; placed at y=10 (rows 12-20),
-    # except "roll", which is a 9-row window placed at y=12
-    hi, lo = s["t"], s["lo"]
-    if style in ("fade", "cascade"):
-        # fade through: the high fades out to the sky, then the low fades in;
-        # cascade staggers the slots left to right
-        start, length = (16, 16) if style == "fade" else (14 + 4 * i, 12)
-        e = phase(f, start, length)
-        if e < 0.5:
-            child = big_temp(hi, alpha(WARM, 1 - 2 * e))
-        else:
-            child = big_temp(lo, alpha(PALE_LOW, 2 * e - 1))
-        return render.Box(width = w, height = 13, child = child)
-    if style == "crossfade":
-        e = phase(f, 16, 16)
-        return render.Stack(children = [
-            render.Box(width = w, height = 13, child = big_temp(hi, alpha(WARM, 1 - e))),
-            render.Box(width = w, height = 13, child = big_temp(lo, alpha(PALE_LOW, e))),
-        ])
-    if style == "roll":
-        # odometer: the low rolls up from below, then everything rolls back down
-        off = iround(11 * phase(f, 16, 14))
-        return render.Box(width = w, height = 9, child = render.Stack(children = [
-            at(0, -2 - off, render.Box(width = w, height = 13, child = big_temp(hi, WARM))),
-            at(0, 9 - off, render.Box(width = w, height = 13, child = big_temp(lo, PALE_LOW))),
-        ]))
-    e = low_amount(f, style)  # count or flip
-    t = iround(hi + (lo - hi) * e) if style == "count" else (lo if e else hi)
-    return render.Box(width = w, height = 13, child = big_temp(t, mix(WARM, PALE_LOW, e)))
-
-def draw(slots, hilo = None):
-    # hilo: None (hourly, single temp) or a 3-day high/low transition from HILO_STYLES
+def draw(slots):
     bg = sky()
     frames = []
-    for f in range(HILO_FRAMES if hilo else FRAMES):
+    for f in range(FRAMES):
         layers = [bg]
         for i, s in enumerate(slots):
-            layers += scene(s, COLS[i][0], COLS[i][1], f)
+            layers += [at(0, 6, item) for item in scene(s, COLS[i][0], COLS[i][1], f)]
+            if s["c"] in ("drizzle", "rain", "showers", "storm", "snow"):
+                color = "#FFFFFF" if s["c"] == "snow" else RAIN[s["tod"]]
+                layers += falling(COLS[i][0], COLS[i][1], f, 4, 10, 2, 1, color)
+
+        # Keep the weather artwork within the six-pixel strip above the temperatures.
+        layers.append(at(0, 12, render.Box(width = 64, height = 20, color = "#000000")))
+        layers.append(at(5, 0, pixart([".YY..", "YYYY.", ".YYWW", "..WWW", "..WWW"], {"Y": "#FFC830", "W": "#A8D8F8"})))
+        layers.append(at(13, 0, txt("Open-Meteo", "#E8EEF2")))
         for i, s in enumerate(slots):
             x0, w = COLS[i]
-
-            # big digits on rows 12-20; darkened ground rows 25-31, labels on 26-30, row 31 empty
-            if hilo:
-                layers.append(at(x0, 12 if hilo == "roll" else 10, hilo_number(s, w, f, hilo, i)))
-            else:
-                number = big_temp(s["t"], mix(WARM, PALE_LOW, s.get("shade", 0.0)))
-                layers.append(at(x0, 10, render.Box(width = w, height = 13, child = number)))
+            layers.append(at(x0, 14, render.Box(width = w, height = 6, child = txt(s["t"], WARM))))
+            layers.append(at(x0, 20, render.Box(width = w, height = 6, child = txt(s["lo"], PALE_LOW))))
             layers.append(at(x0, 26, render.Box(width = w, height = 6, child = txt(s["l"], LABEL))))
         frames.append(render.Stack(children = layers))
     return render.Root(delay = 120, child = render.Box(width = 64, height = 32, color = "#000000", child = render.Animation(children = frames)))
@@ -630,5 +541,4 @@ def main(config):
             "t": iround(hi),
             "lo": iround(lo),
         })
-    style = config.get("hilo", "count")
-    return draw(slots, style if style in HILO_STYLES else "count")
+    return draw(slots)
