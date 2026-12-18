@@ -1,6 +1,6 @@
 """
 Open-Meteo Weather
-Choose animated hourly or three-day weather with fixed high and low temperatures.
+Choose animated hourly weather or three-day weather with fixed highs and lows.
 
 Weather: Open-Meteo forecast API (free, no key)
 Smoke: Open-Meteo air-quality API, PM2.5 (free, no key)
@@ -442,11 +442,6 @@ def get_schema():
 
 def draw(slots, mode):
     bg = sky()
-    stacked = []
-    if mode == "hourly":
-        for i, s in enumerate(slots):
-            width = txt(s["hi"], WARM).size()[0] + txt("/", LABEL).size()[0] + txt(s["lo"], PALE_LOW).size()[0]
-            stacked.append(width > COLS[i][1])
     frames = []
     for f in range(FRAMES):
         layers = [bg]
@@ -458,10 +453,6 @@ def draw(slots, mode):
 
         # Keep the weather artwork within the six-pixel strip above the temperatures.
         layers.append(at(0, 12, render.Box(width = 64, height = 20, color = "#000000")))
-        if mode == "hourly":
-            for i, (x0, w) in enumerate(COLS):
-                top = 10 if stacked[i] else 11
-                layers.append(at(x0, top, render.Box(width = w, height = 12 - top, color = "#000000")))
         banner = render.Row(children = [
             pixart([".YY..", "YYYY.", ".YYWW", "..WWW", "..WWW"], {"Y": "#FFC830", "W": "#A8D8F8"}),
             render.Box(width = 3, height = 5),
@@ -474,16 +465,12 @@ def draw(slots, mode):
                 layers.append(at(x0, 14, render.Box(width = w, height = 6, child = txt(s["t"], WARM))))
                 layers.append(at(x0, 20, render.Box(width = w, height = 6, child = txt(s["lo"], PALE_LOW))))
             else:
-                high = txt(s["hi"], WARM)
-                low = txt(s["lo"], PALE_LOW)
-                slash = txt("/", LABEL)
-                if not stacked[i]:
-                    layers.append(at(x0, 12, render.Box(width = w, height = 6, child = txt(s["t"], "#FFFFFF"))))
-                    layers.append(at(x0, 20, render.Box(width = w, height = 6, child = render.Row(children = [high, slash, low]))))
-                else:
-                    layers.append(at(x0, 11, render.Box(width = w, height = 6, child = txt(s["t"], "#FFFFFF"))))
-                    layers.append(at(x0, 16, render.Box(width = w, height = 6, child = high)))
-                    layers.append(at(x0, 21, render.Box(width = w, height = 6, child = low)))
+                number = txt(s["t"], "#FFFFFF", "6x13")
+                if number.size()[0] > w:
+                    number = txt(s["t"], "#FFFFFF", "5x8")
+                if number.size()[0] > w:
+                    number = txt(s["t"], "#FFFFFF")
+                layers.append(at(x0, 12, render.Box(width = w, height = 13, child = number)))
             layers.append(at(x0, 26, render.Box(width = w, height = 6, child = txt(s["l"], LABEL))))
         frames.append(render.Stack(children = layers))
     return render.Root(delay = 120, child = render.Box(width = 64, height = 32, color = "#000000", child = render.Animation(children = frames)))
@@ -591,7 +578,7 @@ def main_hourly(config):
         "?latitude=" + lat + "&longitude=" + lon +
         "&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m" +
         "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m" +
-        "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min" +
+        "&daily=sunrise,sunset" +
         "&temperature_unit=" + unit + "&wind_speed_unit=mph&timezone=auto&forecast_days=3",
     )
     if wx == None or "current" not in wx or "hourly" not in wx:
@@ -602,11 +589,6 @@ def main_hourly(config):
         d: (local_secs(r), local_secs(ss))
         for d, r, ss in zip(wx["daily"]["time"], wx["daily"]["sunrise"], wx["daily"]["sunset"])
     }
-    day_range = {
-        d: (hi, lo)
-        for d, hi, lo in zip(wx["daily"]["time"], wx["daily"]["temperature_2m_max"], wx["daily"]["temperature_2m_min"])
-    }
-
     cur = wx["current"]
     hourly = wx["hourly"]
     hour_key = cur["time"][:13] + ":00"
@@ -629,7 +611,6 @@ def main_hourly(config):
         t = local_secs(ts)
         rise, sset = sun_times.get(ts[:10], (t, t))
         c, intensity = condition(code)
-        hi, lo = day_range.get(ts[:10], (None, None))
         slots.append({
             "c": c,
             "i": intensity,
@@ -639,8 +620,6 @@ def main_hourly(config):
             "smoke": pm25.get(ts[:13] + ":00", 0) >= SMOKE_PM25,
             "l": label,
             "t": iround(temp),
-            "hi": iround(hi) if hi != None else "--",
-            "lo": iround(lo) if lo != None else "--",
         })
     return draw(slots, "hourly")
 

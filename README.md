@@ -14,14 +14,15 @@ through the server's Custom Apps Repository setting.
 
 Open-Meteo Weather defaults to hourly forecasts; choose **3 day** in its
 Forecast setting for the three-day view. The original dioramas remain available
-as separate apps.
+as separate apps. Its hourly view shows each hour's temperature, while the
+three-day view shows daily highs and lows.
 
 All three weather apps use [Open-Meteo](https://open-meteo.com/) forecasts and
 air-quality data. Temperatures use the configured units: warm white denotes
 the daily high and blue the daily low.
-The hourly app also shows each hour's temperature in white; its high and low
-are for that hour's calendar date; the high and low stack when they do not fit
-side by side. `--` means a daily value is unavailable.
+The original hourly diorama also shows the daily high and low for each hour's
+calendar date; they stack when they do not fit side by side. `--` means a daily
+value is unavailable.
 Weather scenes remain animated, but temperatures do not animate.
 
 ## Repository layout
